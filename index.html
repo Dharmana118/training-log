@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training Log</title>
+<meta name="claude:search" content="A personal 85-day training log for preparing for Air Force, Navy and cabin crew selection while working full time. Each day has a 60-minute study task to tick off, with notes, a progress grid of every day, a mock test dashboard with trend chart and per-section averages, and a daily gym log of whether, when and what you trained, plus fitness test results. Looks like a pilot's logbook with a navy header and saffron stamps for completed days, with emoji moods on each day, emoji bursts and encouraging pop-up messages. Also known as a study tracker, habit tracker, workout log or exam prep planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday: a study and gym habit kept beside a full-time job
+   IDEA a pilot's training logbook: one square per day, stamped when done
+   PICTURE the 85-day grid in the navy header, done days stamped saffron, today ringed
+   COLOUR navy band #0b2545, white page, saffron #ff9933 for done, sky #7fb8e6 support
+   TYPE Barlow Condensed 700 for titles and numbers + Barlow for text
+   LAYOUT laptop: title and stats left, grid right in the band; phone: title, grid, stats, then the tabs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1420);--ink:light-dark(#0e1726,#e8eef6);--mute:light-dark(#566275,#9aa8bb);--line:light-dark(#dde3ea,#253246);--card:light-dark(#f6f8fb,#141d2c);--navy:#0b2545;--saf:#ff9933;--sky:#7fb8e6;--ok:light-dark(#1f7a4a,#5fd39a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:-.01em;line-height:1.05}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}70%{transform:scale(1.12)}100%{opacity:1;transform:none}}
+@keyframes stamp{0%{transform:scale(2.2) rotate(-12deg);opacity:0}55%{transform:scale(.9) rotate(3deg);opacity:1}100%{transform:none}}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:0}}
+@keyframes pulse{0%,100%{box-shadow:inset 0 0 0 3px #fff}50%{box-shadow:inset 0 0 0 3px #fff,0 0 12px 1px rgba(255,255,255,.55)}}
+@keyframes wiggle{0%,100%{transform:none}25%{transform:rotate(-12deg) scale(1.25)}75%{transform:rotate(10deg) scale(1.25)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--navy);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero h1{font-size:clamp(36px,5vw,52px);margin:0 0 6px;animation:rise .6s ease both}
+.hero p{margin:0;color:#c8d6e8;max-width:36em;animation:rise .6s .1s ease both}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:12px;margin-top:22px}
+.stat{border-top:2px solid #2c4a73;padding-top:8px;animation:rise .6s ease both}
+.stat .num{font-size:clamp(30px,4vw,40px);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat span{display:block;font-size:14px;color:#c8d6e8}
+.grid{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr));gap:6px;align-items:center}
+.grid .h{font-size:13px;color:#9fb4cf;text-align:center}
+.grid .wk{font-size:13px;color:#9fb4cf;padding-right:6px;white-space:nowrap}
+.cell{aspect-ratio:1;border:0;border-radius:6px;background:#1b3a63;padding:0;position:relative;display:grid;place-items:center;font-size:clamp(11px,2.1vw,20px);line-height:1;transition:filter .2s,background-color .3s}
+.cell:hover{filter:brightness(1.3)}
+.grid.intro .cell{animation:pop .45s calc(var(--d)*8ms) ease-out both}
+.cell.past{background:#33507a}
+.cell.done{background:var(--saf)}
+.cell.stamp{animation:stamp .55s cubic-bezier(.2,.9,.3,1.2) both}
+.cell.today{box-shadow:inset 0 0 0 3px #fff;animation:pulse 2.4s ease-in-out infinite}
+.grid.intro .cell.today{animation:pop .45s calc(var(--d)*8ms) ease-out both,pulse 2.4s 1.2s ease-in-out infinite}
+.cell.sel{box-shadow:inset 0 0 0 3px var(--sky)}
+.cell.today.sel{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px var(--sky);animation:none}
+.blank{aspect-ratio:1}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:13px;color:#c8d6e8}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .gridbox{order:2}.hero .intro{order:1}.hero .statbox{order:3}}
+</style>
+<header class="hero band">
+  <div class="wrap">
+    <div class="intro">
+      <h1>Training log ✈️</h1>
+      <p>85 days, 60 minutes a day: Air Force, Navy and cabin crew prep alongside work. Tap any square to open that day.</p>
+      <div class="stats statbox" id="stats"></div>
+    </div>
+    <div class="gridbox">
+      <div class="grid intro" id="grid" aria-label="Days of the plan"></div>
+      <div class="legend"><span><i style="background:var(--saf)"></i>Done</span><span><i style="background:#33507a"></i>Missed</span><span><i style="background:#1b3a63"></i>Ahead</span><span><i style="background:#1b3a63;box-shadow:inset 0 0 0 2px #fff"></i>Today</span><span>Your mood shows on each day</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.tabs{position:relative;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding:0 max(5vw,16px);max-width:calc(1240px + 10vw);margin:0 auto}
+.tabs button{background:none;border:0;padding:12px 10px;min-height:44px;font-weight:600;color:var(--mute);transition:color .2s}
+.tabs button[aria-selected=true]{color:var(--ink)}
+.ink{position:absolute;top:0;left:0;width:0;height:3px;background:var(--saf);border-radius:2px;transition:left .35s cubic-bezier(.3,.8,.3,1),width .35s cubic-bezier(.3,.8,.3,1)}
+.panel{display:none}.panel.on{display:block;animation:rise .4s ease both}
+.day{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,3vw,32px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,3vw,28px)}
+.daymeta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:15px}
+.card h2{font-size:clamp(28px,4vw,40px);margin:8px 0 18px}
+.swap{animation:rise .3s ease both}
+.task{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.task b{font-family:"Barlow Condensed",sans-serif;font-size:22px;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.btn{position:relative;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600;transition:transform .12s,background-color .25s,border-color .25s,color .25s}
+.btn:active{transform:scale(.95)}
+.btn.primary{background:var(--saf);border-color:var(--saf);color:#1a1200}
+.btn.isdone{background:var(--ok);border-color:var(--ok);color:#fff}
+.spark{position:absolute;left:50%;top:50%;font-size:20px;line-height:1;font-style:normal;margin:-10px 0 0 -10px;pointer-events:none;animation:fly .9s ease-out forwards;z-index:5}
+.mq{margin:20px 0 8px;font-weight:600;color:var(--mute);font-size:15px}
+.moods{display:flex;flex-wrap:wrap;gap:8px}
+.moods button{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:var(--bg);font-size:26px;line-height:1;transition:transform .15s,border-color .2s,background-color .2s}
+.moods button:hover{transform:translateY(-3px) scale(1.1)}
+.moods button[aria-pressed=true]{border-color:var(--saf);background:color-mix(in srgb,var(--saf) 18%,var(--bg));animation:wiggle .5s ease}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:var(--navy);color:#fff;padding:12px 20px;border-radius:30px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .3s;z-index:20;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{transform:translate(-50%,0);opacity:1}
+label{font-weight:600;font-size:15px;display:block;margin-bottom:4px}
+input,select,textarea{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;min-height:44px;width:100%;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--saf)}
+textarea{min-height:150px;resize:vertical}
+.saved{font-size:13px;color:var(--mute);transition:color .3s}
+.saved.hi{color:var(--ok)}
+@media(max-width:760px){.day{grid-template-columns:minmax(0,1fr)}}
+</style>
+<nav class="tabs" role="tablist" id="tabs">
+  <button role="tab" data-p="today" aria-selected="true">📅 Day</button>
+  <button role="tab" data-p="plan" aria-selected="false">🗺️ Full plan</button>
+  <button role="tab" data-p="mocks" aria-selected="false">📊 Mock scores</button>
+  <button role="tab" data-p="fit" aria-selected="false">💪 Fitness</button>
+  <button role="tab" data-p="backup" aria-selected="false">💾 Backup</button>
+  <span class="ink" id="ink"></span>
+</nav>
+
+<main class="band"><div class="wrap">
+
+<section class="panel on" id="p-today">
+  <div class="day">
+    <div class="card">
+      <div class="daymeta"><span id="dmeta"></span><span><button class="btn" id="prev" aria-label="Previous day">&larr;</button> <button class="btn" id="next" aria-label="Next day">&rarr;</button> <button class="btn" id="goto">Today</button></span></div>
+      <div id="dbody">
+        <h2 id="dtitle"></h2>
+        <div class="task"><b>40 min</b><div id="dmain"></div></div>
+        <div class="task"><b>20 min</b><div id="dshort"></div></div>
+      </div>
+      <div class="row"><button class="btn primary" id="done"></button></div>
+      <p class="mq">How did this day go?</p>
+      <div class="moods" id="moods" role="group" aria-label="Mood"></div>
+    </div>
+    <div>
+      <label for="mins">Minutes studied</label>
+      <input id="mins" type="number" min="0" max="600" inputmode="numeric" placeholder="60">
+      <div style="height:14px"></div>
+      <label for="note">Notes for this day</label>
+      <textarea id="note" placeholder="What you covered, scores, doubts to clear tomorrow"></textarea>
+      <div class="saved" id="saved">Saved in this browser.</div>
+    </div>
+  </div>
+</section>
+
+<style>
+.week{margin-bottom:24px}
+.week h3{font-size:24px;margin:0 0 6px}
+.prow{display:grid;grid-template-columns:44px 6.5em minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line);transition:background-color .3s}
+.prow input{width:24px;height:24px;min-height:0;margin:2px 10px;accent-color:var(--saf)}
+.prow .d{font-weight:600;white-space:nowrap}
+.prow .t small{display:block;color:var(--mute)}
+.prow.isday{background:color-mix(in srgb,var(--saf) 12%,transparent)}
+.prow.ok .t{color:var(--mute);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 50%,transparent)}
+</style>
+<section class="panel" id="p-plan"><div id="plan"></div></section>
+
+<style>
+.sect{font-size:clamp(30px,4vw,40px);margin:0 0 4px}
+.sub{margin:0 0 18px;color:var(--mute);max-width:46em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;animation:rise .45s ease both}
+.kpi .num{font-size:36px;font-weight:700;white-space:nowrap}
+.kpi span{display:block;color:var(--mute);font-size:14px}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:20px}
+.form .wide{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);font-weight:500;transition:background-color .2s,border-color .2s,transform .12s,color .2s}
+.chip:active{transform:scale(.94)}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;margin-bottom:20px}
+.fig{position:relative;min-height:320px;border:1px solid var(--line);border-radius:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-size:14px;fill:var(--ink)}
+.line{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s ease-out forwards}
+.dot{animation:pop .4s ease-out both;transform-box:fill-box;transform-origin:center}
+.area{animation:fade 1s .3s both}
+.secs h3{font-size:22px;margin:0 0 10px}
+.srow{margin-bottom:12px}
+.srow span{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.srow span em{font-style:normal;color:var(--mute);white-space:nowrap}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:6px;position:relative}
+.bar i{display:block;height:100%;width:0;background:var(--saf);border-radius:5px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bar .tg{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{animation:rise .35s ease both}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.del{background:none;border:0;color:var(--mute);min-height:44px;min-width:44px;transition:color .2s}
+.del:hover{color:var(--bad)}
+.empty{color:var(--mute);padding:16px 0}
+.pill{display:inline-block;padding:1px 10px;border-radius:12px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill.y{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.pill.r{background:var(--line);color:var(--mute)}
+.pill.n{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+<section class="panel" id="p-mocks">
+  <h2 class="sect" id="mhead">Mock scores</h2>
+  <p class="sub">Log every sectional and full mock. Set your target so you can see how far each section is from it.</p>
+  <div class="kpis" id="mkpi"></div>
+  <div class="chips" id="mfilter" role="group" aria-label="Filter by test"></div>
+  <div class="two">
+    <div class="fig"><svg id="mchart" role="img" aria-label="Mock scores over time"></svg></div>
+    <div class="card secs">
+      <h3>Average by section</h3>
+      <div id="msecs"></div>
+      <div style="margin-top:14px;max-width:12em"><label for="mtarget">Your target (%)</label><input id="mtarget" type="number" min="1" max="100" inputmode="numeric"></div>
+    </div>
+  </div>
+  <form class="form" id="mform">
+    <div><label for="md">Date</label><input id="md" type="date" required></div>
+    <div><label for="mt">Test</label><select id="mt"><option>Full AFCAT</option><option>Numerical</option><option>English</option><option>Reasoning</option><option>GK</option><option>EKT</option><option>CDS</option><option>OIR</option><option>Other</option></select></div>
+    <div><label for="ms">Score</label><input id="ms" type="number" step="any" required></div>
+    <div><label for="mm">Out of</label><input id="mm" type="number" step="any" min="1" value="300" required></div>
+    <div><label for="mdur">Time taken (min)</label><input id="mdur" type="number" min="0" inputmode="numeric"></div>
+    <div class="wide"><label for="mn">Weak topics or mistakes</label><input id="mn" placeholder="For example: time and work, idioms, spatial reasoning"></div>
+    <div><button class="btn primary" style="width:100%">Add score</button></div>
+  </form>
+  <div class="scroll"><table><thead><tr><th>Date</th><th>Test</th><th class="n">Score</th><th class="n">%</th><th class="n">Time</th><th>Weak topics</th><th></th></tr></thead><tbody id="mbody"></tbody></table></div>
+</section>
+
+<style>
+.gym{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;margin-bottom:28px}
+.q{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:700;margin:0 0 10px}
+.yn{display:flex;gap:10px;margin-bottom:18px}
+.yn button{flex:1;min-height:52px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:18px;transition:background-color .25s,border-color .25s,color .25s,transform .12s}
+.yn button:active{transform:scale(.96)}
+.yn button[aria-pressed=true][data-v=yes]{background:var(--ok);border-color:var(--ok);color:#fff}
+.yn button[aria-pressed=true][data-v=no]{background:var(--bad);border-color:var(--bad);color:#fff}
+.reveal{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease,opacity .4s;opacity:0}
+.reveal.open{grid-template-rows:1fr;opacity:1}
+.reveal>div{overflow:hidden}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-bottom:16px}
+.strip{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;margin:10px 0 6px}
+.strip i{aspect-ratio:1;border-radius:4px;background:var(--line);animation:pop .4s calc(var(--d)*25ms) ease-out both}
+.strip i.y{background:var(--ok)}.strip i.r{background:var(--sky)}.strip i.n{background:var(--bad)}
+.strip i.t{outline:2px solid var(--ink);outline-offset:1px}
+.small{font-size:13px;color:var(--mute)}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:14px;margin-bottom:20px}
+.meter span{display:flex;justify-content:space-between;font-size:15px}
+@media(max-width:860px){.gym{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="panel" id="p-fit">
+  <h2 class="sect">Gym log</h2>
+  <p class="sub">Answer three questions after each day. Pick another date to fill in a day you missed.</p>
+  <div class="gym">
+    <div class="card">
+      <div style="max-width:12em;margin-bottom:16px"><label for="gd">Date</label><input id="gd" type="date"></div>
+      <p class="q">Did you go to the gym or work out?</p>
+      <div class="yn"><button type="button" data-v="yes" aria-pressed="false">💪 Yes</button><button type="button" data-v="no" aria-pressed="false">😴 No</button></div>
+      <div class="reveal" id="gno"><div>
+        <div class="pair"><div><label for="gwhy">Why not?</label><select id="gwhy"><option value="rest">Planned rest day</option><option value="missed">Missed it</option></select></div></div>
+      </div></div>
+      <div class="reveal" id="gyes"><div>
+        <p class="q">At what time?</p>
+        <div class="pair"><div><label for="gtime">Start time</label><input id="gtime" type="time"></div><div><label for="gdur">Duration (min)</label><input id="gdur" type="number" min="0" inputmode="numeric" placeholder="40"></div></div>
+        <p class="q">What did you do today?</p>
+        <div class="chips" id="gex" role="group" aria-label="Exercises"></div>
+        <label for="gother">Other exercises, sets or reps</label>
+        <input id="gother" placeholder="For example: 5 km run, 4 × 12 push-ups">
+      </div></div>
+      <div class="row"><button class="btn primary" id="gsave" type="button">Save workout</button><span class="saved" id="gmsg"></span></div>
+    </div>
+    <div class="card">
+      <h3 class="q" style="margin:0">Last 28 days</h3>
+      <div class="strip" id="gstrip"></div>
+      <div class="small"><span style="color:var(--ok)">&#9632;</span> Trained &nbsp; <span style="color:var(--sky)">&#9632;</span> Rest &nbsp; <span style="color:var(--bad)">&#9632;</span> Missed &nbsp; <span>&#9632;</span> Not logged</div>
+      <div class="kpis" id="gkpi" style="margin:16px 0 0"></div>
+    </div>
+  </div>
+  <div class="scroll" style="margin-bottom:32px"><table><thead><tr><th>Date</th><th>Gym</th><th class="n">Time</th><th class="n">Min</th><th>Exercises</th><th></th></tr></thead><tbody id="gbody"></tbody></table></div>
+
+  <h2 class="sect">Fitness tests</h2>
+  <p class="sub">Once a week, test yourself and log it. Bars show your best against the week-12 targets. Run times as minutes:seconds, like 12:45.</p>
+  <div class="meters" id="meters"></div>
+  <form class="form" id="fform">
+    <div><label for="fd">Date</label><input id="fd" type="date" required></div>
+    <div><label for="fr">2.4 km run</label><input id="fr" placeholder="12:45" pattern="\d{1,2}:\d{2}"></div>
+    <div><label for="fp">Push-ups</label><input id="fp" type="number" min="0"></div>
+    <div><label for="fs">Sit-ups</label><input id="fs" type="number" min="0"></div>
+    <div><label for="fu">Pull-ups</label><input id="fu" type="number" min="0"></div>
+    <div><button class="btn primary" style="width:100%">Add test</button></div>
+  </form>
+  <div class="scroll"><table><thead><tr><th>Date</th><th class="n">2.4 km</th><th class="n">Push-ups</th><th class="n">Sit-ups</th><th class="n">Pull-ups</th><th></th></tr></thead><tbody id="fbody"></tbody></table></div>
+</section>
+
+<section class="panel" id="p-backup">
+  <h2 class="sect">Backup</h2>
+  <p class="sub">Your log is saved in this browser only. Copy a backup now and then and keep it in your notes or email, so you can restore it on another phone or laptop.</p>
+  <div class="row" style="margin:0 0 12px"><button class="btn primary" id="copy">Copy backup</button><button class="btn" id="restore">Restore from text below</button><button class="btn" id="wipe">Clear everything</button></div>
+  <textarea id="btext" placeholder="Your backup text appears here, or paste a backup to restore it"></textarea>
+  <div class="saved" id="bmsg"></div>
+</section>
+
+</div></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const T=[
+["Apply for AFCAT 1 2027 (Flying + Ground Duty Technical) on afcat.edcil.co.in and save the receipt","Read the full AFCAT syllabus and exam pattern"],
+["Baseline test: 30 min of numerical ability questions","Check the CDS 1 2027 closing date on upsc.gov.in"],
+["Apply for CDS 1 2027 if it is still open (choose INA and AFA)","Book an eye test"],
+["Baseline test: 30 min of English; confirm your AFCAT form is submitted (closes 11 PM)","Start a vocabulary notebook with 20 words"],
+["Baseline test: 30 min of reasoning","Start your error log"],
+["Write and record a 1-minute “Tell me about yourself”","Weekly review: which baseline test was weakest?"],
+["Number system and simplification","Current affairs: this week's defence news"],
+["Synonyms and antonyms (30 questions)","Spoken English: 3-minute talk about your hometown"],
+["Verbal analogy and odd one out","Current affairs"],
+["EKT: network theory (Ohm's law, KVL, KCL, theorems)","GK: Indian Air Force ranks, commands, aircraft"],
+["SSB basics: the 5-day process, TAT, WAT and SRT","Self-description: first draft"],
+["Sectional mock: numerical ability","Error review"],
+["Cabin crew: compare airline requirements with your own","Weekly review"],
+["Percentages","Current affairs"],
+["Grammar: articles, tenses, subject-verb agreement","Spoken English: why I want to leave IT"],
+["Coding-decoding","Current affairs"],
+["EKT: diodes, BJT, FET","GK: Indian geography"],
+["TAT: 2 picture stories, 4 minutes each","WAT: 20 words, 15 seconds each"],
+["Sectional mock: English","Error review"],
+["Cabin crew grooming basics; record “Why cabin crew?”","Weekly review"],
+["Profit and loss","Current affairs"],
+["Fill in the blanks, idioms and phrases","Spoken English: my biggest achievement"],
+["Number and letter series","Current affairs"],
+["EKT: amplifiers, op-amps, oscillators","GK: Indian freedom struggle"],
+["SRT: 20 situations, 30 seconds each","Self-description: second draft"],
+["First full AFCAT mock (2 hours)","Fill in the error log"],
+["Review the mock and list your 3 weakest topics","Phase 1 review"],
+["Ratio and proportion","Current affairs"],
+["Reading comprehension (2 passages)","Spoken English: a person who inspired me"],
+["Figure series and pattern completion","Current affairs"],
+["EKT: logic gates, Boolean algebra, flip-flops","GK: Indian polity basics"],
+["TAT: 3 picture stories","Check joinindiannavy.gov.in for the SSC notification"],
+["AFCAT previous paper: numerical section","Error review"],
+["Cabin crew: one-page CV with a formal photo","Weekly review"],
+["Averages","Current affairs"],
+["One-word substitution","Spoken English: record a talk and watch it back"],
+["Embedded figures, dice and cubes","Current affairs"],
+["EKT: 8085 microprocessor basics","GK: basic physics and biology"],
+["WAT: 60 words, timed","SRT: 30 situations, timed"],
+["AFCAT previous paper: English and reasoning","Error review"],
+["Full AFCAT mock (2 hours)","Review it the same day"],
+["Simple and compound interest","Current affairs"],
+["Sentence rearrangement and cloze tests","Spoken English: why the Air Force?"],
+["Mirror and water images","Current affairs"],
+["EKT: AM, FM, digital modulation","GK: sports and awards"],
+["SRT: 60 situations in 30 minutes","Practice copy of the SSB PIQ form"],
+["Sectional mock: your weakest section","Error review"],
+["Apply to any open cabin crew drive","Record a full mock interview; weekly review"],
+["Time and work","Current affairs"],
+["Reading comprehension","Revise the whole vocabulary notebook"],
+["Mixed reasoning and military aptitude set","Current affairs"],
+["EKT: control systems basics","GK: Indian Navy and Army basics"],
+["TAT: 4 picture stories","Group discussion points on 2 current topics"],
+["Sectional mock: weakest section; compare with week 4","Error review"],
+["Full AFCAT mock (2 hours)","Confirm your AFCAT exam date and admit card"],
+["Speed, time and distance","Current affairs"],
+["Timed English section from a previous paper","Spoken English practice"],
+["Timed reasoning section from a previous paper","Current affairs"],
+["EKT: measurements and instruments","Revise 2 months of current affairs"],
+["Sectional mock: numerical ability","Error review"],
+["Sectional mock: English","Error review"],
+["Full AFCAT mock (2 hours)","Review"],
+["Revise every maths mistake in your error log","Current affairs"],
+["Revise vocabulary and idioms","Spoken English practice"],
+["Revise every reasoning mistake in your error log","Current affairs"],
+["EKT practice set from previous papers","Revise defence GK"],
+["Sectional mock: reasoning","Error review"],
+["Sectional mock: EKT","Error review"],
+["Full AFCAT mock (2 hours)","Review"],
+["Quick revision of maths formulas","Current affairs"],
+["Mixed 30-minute test across all AFCAT sections","Error review"],
+["Revise your 3 weakest topics","Current affairs"],
+["Revise EKT formulas","Static GK revision"],
+["Light revision","Keep admit card and photo ID ready"],
+["SSB stage 1: OIR test practice","Error review"],
+["Cabin crew: check new drives and update your CV","Weekly review"],
+["CDS maths: algebra basics","Current affairs"],
+["CDS English practice set","Spoken English: questions on family, studies and job"],
+["OIR practice test","Current affairs"],
+["CDS GK: history and geography previous papers","Write answers to 10 likely SSB interview questions"],
+["Psychology set in real timing: 4 TAT stories, 30 WAT words","Note what felt hard"],
+["Group discussion and lecturette: 3 topics, 3 minutes each","Watch your recording"],
+["Full mock SSB interview, recorded","Weekly review"],
+["Compare all your mock scores; list strongest and weakest areas","Check AFCAT, UPSC and Navy sites for results and SSB dates"],
+["Plan the next 12 weeks around CDS and SSB dates","Note what worked in this plan"]];
+const EXE={"Running":"🏃","Sprints":"⚡","Push-ups":"💪","Pull-ups":"🧗","Sit-ups":"🔄","Squats":"🦵","Plank":"🪵","Lunges":"🚶","Skipping":"🪢","Swimming":"🏊","Cycling":"🚴","Chest":"🏋️","Back":"🔙","Legs":"🦿","Shoulders":"🤸","Arms":"💪","Core":"🎯","Stretching":"🧘"};
+const EX=Object.keys(EXE);
+const MOODS=[["😫","Tough"],["😕","Meh"],["🙂","Okay"],["😄","Good"],["🔥","On fire"]];
+const PE=i=>i<27?"🧱":i<55?"🎯":i<83?"🚀":"🏁";
+const toast=msg=>{const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2600)};
+const N=T.length,START=new Date(2026,11,8);
+const PHASE=i=>i<27?"Phase 1: Foundation":i<55?"Phase 2: Practice":i<83?"Phase 3: Exam mode":"Wrap-up";
+const dateOf=i=>new Date(2026,11,8+i);
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parse=s=>{const p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])};
+const fmt=d=>d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+const fmtS=s=>parse(s).toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+const now=new Date(),todayD=new Date(now.getFullYear(),now.getMonth(),now.getDate()),TODAY=ymd(todayD);
+const TI=Math.round((todayD-START)/864e5);
+const clampI=i=>Math.max(0,Math.min(N-1,i));
+const weekOf=i=>i<6?1:Math.floor((i-6)/7)+2;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const KEY="trainingLog.v1";
+const blank=()=>({done:{},notes:{},mins:{},mocks:[],fit:[],gym:{},mood:{},target:60});
+let S=blank();
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(blank(),JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+let sel=clampI(TI),mf="All",stampI=-1;
+const $=id=>document.getElementById(id);
+const grow=root=>requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll(".bar i[data-w]").forEach(b=>b.style.width=b.dataset.w+"%")));
+const prevN={};
+const countUp=()=>document.querySelectorAll(".num[data-n]").forEach(el=>{
+  const to=+el.dataset.n,key=el.dataset.k,from=prevN[key]??0,dec=+(el.dataset.dec||0),suf=el.dataset.s||"";prevN[key]=to;
+  if(from===to||matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=to.toFixed(dec)+suf;return}
+  const t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/700),e=1-(1-p)**3;el.textContent=(from+(to-from)*e).toFixed(dec)+suf;if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+const numEl=(k,v,dec,suf)=>'<div class="num" data-k="'+k+'" data-n="'+v+'" data-dec="'+(dec||0)+'" data-s="'+(suf||"")+'">'+(+v).toFixed(dec||0)+(suf||"")+'</div>';
+const burst=(btn,set)=>{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const em=set||["🎉","⭐","🔥","✨","✈️","💪"];for(let k=0;k<10;k++){const s=document.createElement("i");s.className="spark";s.textContent=em[k%em.length];const a=k/10*Math.PI*2-Math.PI/2,r=55+Math.random()*35;s.style.setProperty("--x",Math.cos(a)*r+"px");s.style.setProperty("--y",Math.sin(a)*r-20+"px");btn.appendChild(s);setTimeout(()=>s.remove(),950)}};
+
+const renderGrid=()=>{
+  let h='<span></span>'+["M","T","W","T","F","S","S"].map(x=>'<span class="h">'+x+'</span>').join("");
+  const cells=['<span class="blank"></span>'].concat(T.map((_,i)=>{
+    const c=["cell"];if(S.done[i])c.push("done");else if(i<TI)c.push("past");if(i===TI)c.push("today");if(i===sel)c.push("sel");if(i===stampI)c.push("stamp");
+    const em=S.mood[i]||(S.done[i]?"✈️":"");
+    return '<button class="'+c.join(" ")+'" style="--d:'+i+'" data-i="'+i+'" aria-label="Day '+(i+1)+', '+fmt(dateOf(i))+(S.done[i]?", done":"")+'">'+em+'</button>'}));
+  for(let r=0;r*7<cells.length;r++){const row=cells.slice(r*7,r*7+7);h+='<span class="wk">'+(r<12?"Wk "+(r+1):"End")+'</span>'+row.join("")+'<span class="blank"></span>'.repeat(7-row.length)}
+  $("grid").innerHTML=h;stampI=-1;
+};
+const streak=()=>{let i=Math.min(TI,N-1);if(i<0)return 0;if(!S.done[i])i--;let n=0;while(i>=0&&S.done[i]){n++;i--}return n};
+const pct=m=>m.s/m.m*100;
+const renderStats=()=>{
+  const d=Object.keys(S.done).filter(k=>S.done[k]).length;
+  const hrs=Object.values(S.mins).reduce((a,b)=>a+(+b||0),0)/60;
+  const gyms=Object.values(S.gym).filter(g=>g.went==="yes").length;
+  const left=TI<0?N:Math.max(0,N-1-TI);
+  $("stats").innerHTML=[["d",d,0,"/"+N,"days done"],["st",streak(),0,"","day streak"],["h",hrs,1,"","hours studied"],["g",gyms,0,"","gym sessions"],["l",left,0,"","days left"]].map((x,i)=>'<div class="stat" style="animation-delay:'+(i*70)+'ms">'+numEl("s"+x[0],x[1],x[2],x[3])+'<span>'+x[4]+'</span></div>').join("");
+  countUp();
+};
+const renderDay=(anim)=>{
+  const d=dateOf(sel);
+  $("dmeta").textContent=PE(sel)+" Day "+(sel+1)+" of "+N+" · Week "+weekOf(sel)+" · "+PHASE(sel);
+  $("moods").innerHTML=MOODS.map(m=>'<button type="button" data-mo="'+m[0]+'" title="'+m[1]+'" aria-label="'+m[1]+'" aria-pressed="'+(S.mood[sel]===m[0])+'">'+m[0]+'</button>').join("");
+  $("dtitle").textContent=(sel===TI?"Today, ":"")+fmt(d);
+  $("dmain").textContent=T[sel][0];$("dshort").textContent=T[sel][1];
+  if(anim){const b=$("dbody");b.classList.remove("swap");void b.offsetWidth;b.classList.add("swap")}
+  const b=$("done");b.textContent=S.done[sel]?"Done ✓ (tap to undo)":"Mark as done";b.className="btn "+(S.done[sel]?"isdone":"primary");
+  $("note").value=S.notes[sel]||"";$("mins").value=S.mins[sel]||"";
+  $("goto").style.display=TI>=0&&TI<N?"":"none";
+};
+const renderPlan=()=>{
+  let h="",w=0;
+  T.forEach((t,i)=>{
+    const wk=weekOf(i);
+    if(wk!==w){if(w)h+="</div>";w=wk;h+='<div class="week"><h3>'+(wk<=12?"Week "+wk:"Wrap-up")+" · "+PHASE(i)+'</h3>'}
+    h+='<div class="prow'+(i===TI?" isday":"")+(S.done[i]?" ok":"")+'"><input type="checkbox" data-c="'+i+'" aria-label="Done, day '+(i+1)+'"'+(S.done[i]?" checked":"")+'><span class="d">'+fmt(dateOf(i))+'</span><span class="t">'+esc(t[0])+'<small>+ '+esc(t[1])+'</small></span></div>';
+  });
+  $("plan").innerHTML=h+"</div>";
+};
+
+/* Mock scores */
+const TYPES=["Full AFCAT","Numerical","English","Reasoning","GK","EKT","CDS","OIR","Other"];
+const mocksF=()=>S.mocks.filter(m=>mf==="All"||m.t===mf).slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+const drawChart=()=>{
+  const s=$("mchart"),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const m=mocksF(),tg=+S.target||0;
+  if(!m.length){s.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle">'+(S.mocks.length?"No "+esc(mf)+" tests logged yet":"Add your first mock score to see the trend")+'</text>';return}
+  const L=46,R=W<520?24:64,Tp=28,B=38,pw=W-L-R,ph=H-Tp-B;
+  const x=i=>L+(m.length===1?pw/2:i*pw/(m.length-1)),y=v=>Tp+ph-(Math.max(0,Math.min(100,v))/100)*ph;
+  let g='<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9933" stop-opacity=".35"/><stop offset="1" stop-color="#ff9933" stop-opacity="0"/></linearGradient></defs>';
+  [0,25,50,75,100].forEach(v=>{g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="'+(L-8)+'" y="'+(y(v)+5)+'" text-anchor="end">'+v+'%</text>'});
+  const pts=m.map((e,i)=>[x(i),y(pct(e))]);
+  const path=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+  if(m.length>1)g+='<path class="area" d="'+path+' L'+pts[pts.length-1][0]+' '+(Tp+ph)+' L'+pts[0][0]+' '+(Tp+ph)+' Z" fill="url(#ga)"/>';
+  if(tg){g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(tg)+'" y2="'+y(tg)+'" stroke="var(--ink)" stroke-dasharray="6 5" stroke-width="1.5"/><text x="'+(L+8)+'" y="'+(y(tg)-8)+'" text-anchor="start" font-weight="600">Target '+tg+'%</text>'}
+  if(m.length>1)g+='<path class="line" pathLength="1" d="'+path+'" fill="none" stroke="var(--saf)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+  g+=pts.map((p,i)=>'<circle class="dot" style="animation-delay:'+(m.length>1?i/(m.length-1)*900:0)+'ms" cx="'+p[0]+'" cy="'+p[1]+'" r="5.5" fill="'+(pct(m[i])>=tg&&tg?"var(--ok)":"var(--saf)")+'" stroke="var(--bg)" stroke-width="2"><title>'+esc(m[i].t)+': '+Math.round(pct(m[i]))+'%</title></circle>').join("");
+  const step=W<520?Math.ceil(m.length/3):Math.ceil(m.length/8);
+  m.forEach((e,i)=>{if(i%step===0||i===m.length-1)g+='<text x="'+x(i)+'" y="'+(H-12)+'" text-anchor="middle">'+esc(parse(e.d).toLocaleDateString("en-IN",{day:"numeric",month:"short"}))+'</text>'});
+  const lp=pts[pts.length-1];
+  g+='<text x="'+Math.min(lp[0],W-30)+'" y="'+Math.max(18,lp[1]-14)+'" text-anchor="middle" font-weight="700">'+Math.round(pct(m[m.length-1]))+'%</text>';
+  s.innerHTML=g;
+};
+const renderMocks=()=>{
+  const all=S.mocks.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0),m=mocksF(),tg=+S.target||0;
+  $("mtarget").value=S.target||"";
+  const used=TYPES.filter(t=>S.mocks.some(x=>x.t===t));
+  $("mfilter").innerHTML=["All"].concat(used).map(t=>'<button class="chip" type="button" data-f="'+esc(t)+'" aria-pressed="'+(t===mf)+'">'+esc(t)+'</button>').join("");
+  const avg=m.length?m.reduce((a,e)=>a+pct(e),0)/m.length:0,best=m.length?Math.max(...m.map(pct)):0;
+  const ch=m.length>1?pct(m[m.length-1])-pct(m[m.length-2]):null;
+  $("mkpi").innerHTML='<div class="kpi">'+numEl("mc",m.length)+'<span>tests logged</span></div><div class="kpi">'+numEl("ma",avg,0,"%")+'<span>average</span></div><div class="kpi">'+numEl("mb",best,0,"%")+'<span>best</span></div><div class="kpi"><div class="num '+(ch==null?"":ch>=0?"up":"down")+'">'+(ch==null?"–":(ch>=0?"+":"")+Math.round(ch)+" pts")+'</div><span>latest vs previous</span></div>';
+  const secs=TYPES.map(t=>{const x=all.filter(e=>e.t===t);return x.length?[t,x.reduce((a,e)=>a+pct(e),0)/x.length,x.length]:null}).filter(Boolean).sort((a,b)=>a[1]-b[1]);
+  $("msecs").innerHTML=secs.length?secs.map(s=>'<div class="srow"><span><b>'+esc(s[0])+'</b><em>'+Math.round(s[1])+'% · '+s[2]+' test'+(s[2]>1?"s":"")+'</em></span><div class="bar"><i data-w="'+Math.min(100,s[1]).toFixed(1)+'" style="background:'+(tg&&s[1]>=tg?"var(--ok)":"var(--saf)")+'"></i>'+(tg?'<b class="tg" style="left:'+tg+'%"></b>':"")+'</div></div>').join("")+'<div class="small">Weakest first. The black mark is your target.</div>':'<p class="empty">Section averages appear after your first score.</p>';
+  grow($("msecs"));
+  const rows=m.slice().reverse();
+  $("mbody").innerHTML=rows.length?rows.map((e,i)=>'<tr style="animation-delay:'+Math.min(i,10)*40+'ms"><td style="white-space:nowrap">'+esc(fmtS(e.d))+'</td><td>'+esc(e.t)+'</td><td class="n">'+esc(e.s)+' / '+esc(e.m)+'</td><td class="n '+(tg?(pct(e)>=tg?"up":"down"):"")+'">'+(tg?(pct(e)>=tg?"🚀 ":pct(e)>=tg-10?"👍 ":"📚 "):"")+Math.round(pct(e))+'%</td><td class="n">'+(e.dur?esc(e.dur)+" min":"–")+'</td><td>'+esc(e.n||"")+'</td><td><button class="del" data-m="'+esc(e.id)+'" aria-label="Delete">✕</button></td></tr>').join(""):'<tr><td colspan="7" class="empty">No mock scores yet. Your first full mock is planned for Sat 2 Jan.</td></tr>';
+  drawChart();countUp();
+};
+
+/* Gym log */
+let G={};
+const loadGym=()=>{const d=$("gd").value;G=Object.assign({went:"",why:"rest",time:"",dur:"",ex:[],other:""},S.gym[d]||{});G.ex=(G.ex||[]).slice();paintGym()};
+const paintGym=()=>{
+  document.querySelectorAll(".yn button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===G.went));
+  $("gyes").classList.toggle("open",G.went==="yes");$("gno").classList.toggle("open",G.went==="no");
+  $("gwhy").value=G.why||"rest";$("gtime").value=G.time||"";$("gdur").value=G.dur||"";$("gother").value=G.other||"";
+  $("gex").innerHTML=EX.map(e=>'<button class="chip" type="button" data-e="'+e+'" aria-pressed="'+G.ex.includes(e)+'">'+EXE[e]+' '+e+'</button>').join("");
+};
+const gymStatus=g=>!g||!g.went?"":g.went==="yes"?"y":g.why==="missed"?"n":"r";
+const renderGymSide=()=>{
+  let h="";for(let k=27;k>=0;k--){const d=new Date(todayD);d.setDate(d.getDate()-k);const s=ymd(d),c=gymStatus(S.gym[s]);h+='<i style="--d:'+(27-k)+'" class="'+c+(k===0?" t":"")+'" title="'+fmt(d)+'"></i>'}
+  $("gstrip").innerHTML=h;
+  const mon=new Date(todayD);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+  const wk=Object.keys(S.gym).filter(k=>S.gym[k].went==="yes"&&parse(k)>=mon&&parse(k)<=todayD).length;
+  const m28=Object.keys(S.gym).filter(k=>S.gym[k].went==="yes"&&(todayD-parse(k))/864e5<28&&parse(k)<=todayD).length;
+  const onTrack=g=>g&&(g.went==="yes"||(g.went==="no"&&g.why!=="missed"));
+  let st=0;const d=new Date(todayD);if(!S.gym[ymd(d)])d.setDate(d.getDate()-1);while(onTrack(S.gym[ymd(d)])){st++;d.setDate(d.getDate()-1)}
+  const mins=Object.values(S.gym).filter(g=>g.went==="yes").reduce((a,g)=>a+(+g.dur||0),0);
+  $("gkpi").innerHTML='<div class="kpi">'+numEl("gw",wk,0,"/6")+'<span>this week</span></div><div class="kpi">'+numEl("g28",m28)+'<span>last 28 days</span></div><div class="kpi">'+numEl("gs",st)+'<span>days on track</span></div><div class="kpi">'+numEl("gh",mins/60,1)+'<span>hours trained</span></div>';
+  const rows=Object.keys(S.gym).filter(k=>S.gym[k].went).sort().reverse();
+  $("gbody").innerHTML=rows.length?rows.map((k,i)=>{const g=S.gym[k],c=gymStatus(g);return '<tr style="animation-delay:'+Math.min(i,10)*40+'ms"><td style="white-space:nowrap">'+esc(fmtS(k))+'</td><td><span class="pill '+c+'">'+(c==="y"?"Trained":c==="r"?"Rest":"Missed")+'</span></td><td class="n">'+(g.went==="yes"&&g.time?esc(g.time):"–")+'</td><td class="n">'+(g.went==="yes"&&g.dur?esc(g.dur):"–")+'</td><td>'+(g.went==="yes"?esc((g.ex||[]).concat(g.other?[g.other]:[]).join(", ")||"–"):"–")+'</td><td><button class="del" data-g="'+esc(k)+'" aria-label="Delete">✕</button></td></tr>'}).join(""):'<tr><td colspan="6" class="empty">Nothing logged yet. Answer the questions above after your workout today.</td></tr>';
+  countUp();
+};
+const secsOf=t=>{const p=/^(\d{1,2}):(\d{2})$/.exec(t||"");return p?+p[1]*60+ +p[2]:null};
+const renderFit=()=>{
+  const f=S.fit.slice().sort((a,b)=>a.d<b.d?1:-1);
+  $("fbody").innerHTML=f.length?f.map((e,i)=>'<tr style="animation-delay:'+Math.min(i,10)*40+'ms"><td style="white-space:nowrap">'+esc(fmtS(e.d))+'</td><td class="n">'+esc(e.r||"–")+'</td><td class="n">'+esc(e.p||"–")+'</td><td class="n">'+esc(e.s||"–")+'</td><td class="n">'+esc(e.u||"–")+'</td><td><button class="del" data-f="'+esc(e.id)+'" aria-label="Delete">✕</button></td></tr>').join(""):'<tr><td colspan="6" class="empty">No tests yet. Do a baseline test this week and log it here.</td></tr>';
+  const runs=S.fit.map(e=>secsOf(e.r)).filter(v=>v);const bestRun=runs.length?Math.min(...runs):null;
+  const mx=k=>{const v=S.fit.map(e=>+e[k]).filter(v=>v>0);return v.length?Math.max(...v):0};
+  const rows=[["2.4 km run",bestRun?Math.floor(bestRun/60)+":"+String(bestRun%60).padStart(2,"0"):"–","12:00",bestRun?720/bestRun*100:0],["Push-ups",mx("p"),30,mx("p")/30*100],["Sit-ups",mx("s"),40,mx("s")/40*100],["Pull-ups",mx("u"),6,mx("u")/6*100]];
+  $("meters").innerHTML=rows.map(r=>'<div class="meter"><span><b>'+r[0]+'</b><span>'+r[1]+' / '+r[2]+'</span></span><div class="bar"><i data-w="'+Math.min(100,r[3]).toFixed(1)+'" style="background:'+(r[3]>=100?"var(--ok)":"var(--saf)")+'"></i></div></div>').join("");
+  grow($("meters"));
+};
+const allR=()=>{renderGrid();renderStats();renderDay();renderPlan();renderMocks();renderGymSide();renderFit()};
+
+/* Events */
+$("grid").addEventListener("click",e=>{const b=e.target.closest(".cell");if(!b)return;$("grid").classList.remove("intro");sel=+b.dataset.i;renderGrid();renderDay(true);show("today")});
+$("prev").onclick=()=>{$("grid").classList.remove("intro");sel=clampI(sel-1);renderGrid();renderDay(true)};
+$("next").onclick=()=>{$("grid").classList.remove("intro");sel=clampI(sel+1);renderGrid();renderDay(true)};
+$("goto").onclick=()=>{$("grid").classList.remove("intro");sel=clampI(TI);renderGrid();renderDay(true)};
+$("done").onclick=()=>{$("grid").classList.remove("intro");S.done[sel]=!S.done[sel];if(S.done[sel]){if(!S.mins[sel])S.mins[sel]=60;stampI=sel}save();renderGrid();renderStats();renderDay();renderPlan();
+  if(S.done[sel]){burst($("done"));const st=streak(),dn=Object.values(S.done).filter(Boolean).length;
+    toast([3,7,14,21,30,50].includes(st)?"🔥 "+st+"-day streak! Keep it going":dn===1?"🚀 First day done. The journey starts!":dn===N?"🏁 All 85 days done. Proud of you!":dn===Math.round(N/2)?"⛰️ Halfway there!":["✅ Day "+(sel+1)+" done!","💪 Nice work today","⭐ One step closer to the uniform","✈️ Wheels up, keep climbing"][dn%4])}};
+$("moods").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const m=b.dataset.mo;S.mood[sel]=S.mood[sel]===m?undefined:m;if(!S.mood[sel])delete S.mood[sel];save();$("grid").classList.remove("intro");renderGrid();renderDay();if(S.mood[sel])burst(b,[m,m,"✨"])});
+let tmr;
+const flash=(el,msg)=>{el.textContent=msg;el.classList.add("hi");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("hi"),1200)};
+const saveNote=()=>flash($("saved"),save()?"Saved in this browser.":"Could not save: this browser blocks storage.");
+$("note").addEventListener("input",()=>{S.notes[sel]=$("note").value;clearTimeout(tmr);tmr=setTimeout(saveNote,300)});
+$("mins").addEventListener("input",()=>{S.mins[sel]=$("mins").value;saveNote();renderStats()});
+$("plan").addEventListener("change",e=>{const c=e.target.dataset.c;if(c==null)return;$("grid").classList.remove("intro");S.done[c]=e.target.checked;if(e.target.checked){if(!S.mins[c])S.mins[c]=60;stampI=+c}save();renderGrid();renderStats();renderDay();renderPlan()});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+$("md").value=TODAY;$("fd").value=TODAY;$("gd").value=TODAY;$("gd").max=TODAY;
+$("mform").addEventListener("submit",e=>{e.preventDefault();const s=+$("ms").value,m=+$("mm").value;if(!(m>0))return;const t=$("mt").value;S.mocks.push({id:uid(),d:$("md").value,t,s,m,dur:$("mdur").value,n:$("mn").value.trim()});save();{const p=s/m*100,tg=+S.target||0;toast(tg&&p>=tg?"🚀 "+Math.round(p)+"%, above your target!":tg&&p>=tg-10?"👍 "+Math.round(p)+"%, almost at target":"📚 "+Math.round(p)+"% logged. Review the weak topics")}["ms","mdur","mn"].forEach(k=>$(k).value="");if(mf!=="All"&&mf!==t)mf="All";renderMocks();renderStats()});
+$("mbody").addEventListener("click",e=>{const id=e.target.dataset.m;if(!id)return;S.mocks=S.mocks.filter(x=>x.id!==id);if(!S.mocks.some(x=>x.t===mf))mf="All";save();renderMocks();renderStats()});
+$("mfilter").addEventListener("click",e=>{const f=e.target.dataset.f;if(!f)return;mf=f;renderMocks()});
+$("mtarget").addEventListener("change",()=>{const v=+$("mtarget").value;S.target=v>0&&v<=100?v:0;save();renderMocks()});
+document.querySelector(".yn").addEventListener("click",e=>{const v=e.target.dataset.v;if(!v)return;G.went=v;paintGym()});
+$("gex").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const x=b.dataset.e;G.ex=G.ex.includes(x)?G.ex.filter(y=>y!==x):G.ex.concat(x);b.setAttribute("aria-pressed",G.ex.includes(x))});
+$("gd").addEventListener("change",loadGym);
+$("gsave").onclick=()=>{
+  const d=$("gd").value;if(!d)return;
+  if(!G.went){flash($("gmsg"),"Choose Yes or No first.");return}
+  G.why=$("gwhy").value;G.time=$("gtime").value;G.dur=$("gdur").value;G.other=$("gother").value.trim();
+  S.gym[d]=G.went==="yes"?{went:"yes",time:G.time,dur:G.dur,ex:G.ex.slice(),other:G.other}:{went:"no",why:G.why};
+  flash($("gmsg"),save()?"Saved for "+fmtS(d)+".":"Could not save in this browser.");
+  if(G.went==="yes"){burst($("gsave"),["💪","🏋️","🔥","⚡"]);toast("💪 Workout logged"+(G.ex.length?": "+G.ex.slice(0,3).map(x=>EXE[x]).join(" "):"")+"!")}else toast(G.why==="missed"?"🌱 Logged. Tomorrow's a fresh start":"😴 Rest day logged. Recover well");
+  renderGymSide();renderStats();
+};
+$("gbody").addEventListener("click",e=>{const k=e.target.dataset.g;if(!k)return;delete S.gym[k];save();renderGymSide();renderStats();if(k===$("gd").value)loadGym()});
+$("fform").addEventListener("submit",e=>{e.preventDefault();const r=$("fr").value.trim();if(r&&secsOf(r)==null){$("fr").focus();return}S.fit.push({id:uid(),d:$("fd").value,r,p:$("fp").value,s:$("fs").value,u:$("fu").value});save();["fr","fp","fs","fu"].forEach(k=>$(k).value="");renderFit()});
+$("fbody").addEventListener("click",e=>{const id=e.target.dataset.f;if(!id)return;S.fit=S.fit.filter(x=>x.id!==id);save();renderFit()});
+$("copy").onclick=async()=>{const t=JSON.stringify(S);$("btext").value=t;try{await navigator.clipboard.writeText(t);flash($("bmsg"),"Backup copied. Paste it somewhere safe.")}catch(e){$("btext").select();flash($("bmsg"),"Select the text above and copy it.")}};
+$("restore").onclick=()=>{try{const o=JSON.parse($("btext").value);if(!o||typeof o.done!=="object")throw 0;S=Object.assign(blank(),o);save();allR();loadGym();flash($("bmsg"),"Backup restored.")}catch(e){flash($("bmsg"),"That text is not a valid backup.")}};
+let armed=false;
+$("wipe").onclick=()=>{if(!armed){armed=true;$("wipe").textContent="Tap again to clear everything";setTimeout(()=>{armed=false;$("wipe").textContent="Clear everything"},4000);return}S=blank();save();armed=false;$("wipe").textContent="Clear everything";allR();loadGym();flash($("bmsg"),"Everything cleared.")};
+
+const tabs=[...document.querySelectorAll(".tabs button")];
+const moveInk=()=>{const b=tabs.find(t=>t.getAttribute("aria-selected")==="true");if(!b)return;$("ink").style.left=b.offsetLeft+"px";$("ink").style.width=b.offsetWidth+"px";$("ink").style.top=(b.offsetTop+b.offsetHeight-2)+"px"};
+const show=p=>{tabs.forEach(b=>b.setAttribute("aria-selected",b.dataset.p===p));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("on",x.id==="p-"+p));moveInk();if(p==="mocks"){renderMocks()}if(p==="fit"){renderGymSide();renderFit()}};
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.p));
+const chartObs=new ResizeObserver(drawChart);chartObs.observe($("mchart"));
+const tabObs=new ResizeObserver(moveInk);tabObs.observe($("tabs"));
+allR();loadGym();moveInk();
+}
+</script>
+</body>
+</html>
