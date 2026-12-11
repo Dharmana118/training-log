@@ -70,6 +70,7 @@ button{cursor:pointer}
     <div class="intro">
       <h1>Training log ✈️</h1>
       <p>85 days, 60 minutes a day: Air Force, Navy and cabin crew prep alongside work. Tap any square to open that day.</p>
+      <div class="sync"><span class="pill" id="sync">☁️ Checking sync…</span><button class="sbtn" id="sbtn" type="button">Sign in</button></div>
       <div class="stats statbox" id="stats"></div>
     </div>
     <div class="gridbox">
@@ -305,6 +306,30 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </div></main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<style>
+.sync{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.sync .pill{background:#16335a;color:#dbe7f5;padding:6px 12px;border-radius:20px;font-size:14px;font-weight:600}
+.sync .pill.ok{background:#174d36;color:#c9f5dd}
+.sync .pill.warn{background:#5a3a12;color:#ffe2bf}
+.sbtn{min-height:36px;padding:0 14px;border-radius:18px;border:1px solid #3d5f8c;background:transparent;color:#fff;font-weight:600;font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(5,12,24,.6);display:none;place-items:center;padding:16px;z-index:30}
+.modal.on{display:grid;animation:fade .2s both}
+.mbox{background:var(--bg);color:var(--ink);border-radius:14px;padding:24px;max-width:420px;width:100%;animation:rise .3s ease both}
+.mbox h2{font-size:30px;margin:0 0 6px}
+.mbox p{color:var(--mute);margin:0 0 14px}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <form class="mbox" id="lform">
+    <h2 id="mtitle">☁️ Sign in to sync</h2>
+    <p>Enter your email. We'll send you a sign-in link, and your log will be saved online and shared across your phone and laptop.</p>
+    <label for="lemail">Email</label>
+    <input id="lemail" type="email" autocomplete="email" required placeholder="you@gmail.com">
+    <div class="row"><button class="btn primary" id="lsend">Email me a sign-in link</button><button class="btn" type="button" id="lclose">Cancel</button></div>
+    <p class="saved" id="lmsg" style="margin-top:12px"></p>
+  </form>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+
 <script>
 {
 const T=[
@@ -414,7 +439,19 @@ const KEY="trainingLog.v1";
 const blank=()=>({done:{},notes:{},mins:{},mocks:[],fit:[],gym:{},mood:{},target:60});
 let S=blank();
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(blank(),JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+let pushT,sb=null,user=null;
+const save=()=>{S.ts=Date.now();let ok=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){ok=!!user}if(user){clearTimeout(pushT);setSync("Saving…","");pushT=setTimeout(push,700)}return ok};
+const setSync=(t,c)=>{const p=document.getElementById("sync");if(p){p.textContent=t;p.className="pill "+(c||"")}};
+const push=async()=>{if(!sb||!user)return;const{error}=await sb.from("training_logs").upsert({user_id:user.id,data:S,updated_at:new Date().toISOString()});if(error){setSync("⚠️ Not synced, retrying","warn");clearTimeout(pushT);pushT=setTimeout(push,5000)}else setSync("☁️ Synced · "+user.email,"ok")};
+const pull=async()=>{
+  setSync("☁️ Loading your log…","");
+  const{data,error}=await sb.from("training_logs").select("data").eq("user_id",user.id).maybeSingle();
+  if(error){setSync("⚠️ Could not reach the cloud","warn");return}
+  const cloud=data&&data.data;
+  const localHas=Object.keys(S.done).length||S.mocks.length||Object.keys(S.gym).length||Object.keys(S.notes).length;
+  if(cloud&&(!localHas||(cloud.ts||0)>=(S.ts||0))){S=Object.assign(blank(),cloud);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof allR==="function"){allR();loadGym()}setSync("☁️ Synced · "+user.email,"ok")}
+  else{await push();if(localHas&&!cloud)toast("☁️ Your existing log is now saved online")}
+};
 let sel=clampI(TI),mf="All",stampI=-1;
 const $=id=>document.getElementById(id);
 const grow=root=>requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll(".bar i[data-w]").forEach(b=>b.style.width=b.dataset.w+"%")));
@@ -589,6 +626,25 @@ tabs.forEach(b=>b.onclick=()=>show(b.dataset.p));
 const chartObs=new ResizeObserver(drawChart);chartObs.observe($("mchart"));
 const tabObs=new ResizeObserver(moveInk);tabObs.observe($("tabs"));
 allR();loadGym();moveInk();
+
+/* Cloud sync with Supabase */
+const SB_URL="https://wfzkihvdgpfxrmlwerxv.supabase.co",SB_KEY="sb_publishable_LKONV521iXzjzWtk0ZJzQQ_44SSw7OR";
+const modal=$("modal");
+const openM=()=>{modal.classList.add("on");$("lmsg").textContent="";setTimeout(()=>$("lemail").focus(),50)};
+$("lclose").onclick=()=>modal.classList.remove("on");
+modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("on")});
+const setUser=u=>{user=u;$("sbtn").textContent=u?"Sign out":"Sign in";if(!u)setSync("💾 Saved on this device only · sign in to sync","warn")};
+$("sbtn").onclick=async()=>{if(!sb){toast("Cloud sync works on your Vercel site");return}if(user){await sb.auth.signOut();setUser(null);toast("Signed out. Your log stays saved online")}else openM()};
+$("lform").addEventListener("submit",async e=>{e.preventDefault();const email=$("lemail").value.trim();$("lsend").disabled=true;$("lmsg").textContent="Sending…";
+  const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+  $("lsend").disabled=false;$("lmsg").textContent=error?"Could not send: "+error.message:"📧 Check your inbox (and spam) for the sign-in link. Open it on this device.";});
+try{
+  if(!window.supabase)throw 0;
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:"implicit",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  let first=true;
+  sb.auth.onAuthStateChange((ev,session)=>{const u=session?session.user:null;const was=user&&user.id;setUser(u);if(u&&(first||was!==u.id)){first=false;modal.classList.remove("on");pull();if(location.hash.includes("access_token"))history.replaceState(null,"",location.pathname)}if(!u)first=true});
+  sb.auth.getSession().then(({data})=>{if(!data.session)setUser(null)});
+}catch(e){setSync("💾 Saved on this device only (cloud sync works on the Vercel site)","warn");$("sbtn").style.display="none"}
 }
 </script>
 </body>
